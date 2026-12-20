@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Earthquake Evacuation Planner · Graha Samudra Office (demo)</title>
+  <meta name="description" content="ArcGIS Indoors-style use case for Indonesia: plan and rehearse earthquake evacuation on floor-aware indoor maps." />
+  <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/dark/main.css" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>Earthquake Evacuation Planner</h1>
+        <p>Graha Samudra Office · Padang, Sumatera Barat <span class="tag">fictional demo</span></p>
+      </div>
+    </div>
+    <div class="simclock"><span id="phase">Ready</span><b id="simTime">00:00</b></div>
+    <nav class="links">
+      <a id="agolLink" href="#" target="_blank" rel="noopener" hidden>ArcGIS Online (org)</a>
+      <a href="https://github.com/knlathifah/indoors-evacuation-planner" target="_blank" rel="noopener">GitHub</a>
+      <button id="aboutBtn" class="ghost">About</button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="panel left">
+      <section class="kpis" id="kpis"></section>
+
+      <section class="block">
+        <h2>Scenario</h2>
+        <div class="scen" id="scenarios"></div>
+        <p class="hint">Click a stairwell, a corridor segment or the main lobby exit on the map to block or reopen it. Routes update straight away.</p>
+        <div class="blocked" id="blocked"></div>
+      </section>
+
+      <section class="block">
+        <h2>Drill</h2>
+        <div class="row">
+          <button id="runBtn" class="primary">▶ Start evacuation</button>
+          <button id="resetBtn">Reset</button>
+          <select id="speed" aria-label="Simulation speed">
+            <option value="5">×5</option><option value="10" selected>×10</option><option value="30">×30</option>
+          </select>
+        </div>
+        <dl class="est">
+          <dt>Estimated full evacuation</dt><dd id="estTotal">–</dd>
+          <dt>Slowest room</dt><dd id="estSlow">–</dd>
+        </dl>
+      </section>
+
+      <section class="block grow">
+        <h2>Assembly points</h2>
+        <ul class="aps" id="aps"></ul>
+        <h2 style="margin-top:14px">Stair load</h2>
+        <ul class="aps" id="stairs"></ul>
+      </section>
+    </aside>
+
+    <section class="mapwrap">
+      <div id="viewDiv"></div>
+      <canvas id="people"></canvas>
+      <div class="floors" id="floors" aria-label="Floor selector"></div>
+      <div class="legend" id="legend"></div>
+      <label class="toggle"><input type="checkbox" id="showSafety" checked /> Safety equipment</label>
+      <div class="banner" id="banner" hidden></div>
+    </section>
+
+    <aside class="panel right">
+      <section class="block">
+        <h2>Floor status</h2>
+        <table class="floortbl" id="floorTbl"></table>
+      </section>
+      <section class="block grow">
+        <h2>Needs assistance <span id="assistCount" class="muted"></span></h2>
+        <ul class="list" id="assist"></ul>
+        <h2 style="margin-top:14px">Rooms on this floor</h2>
+        <ul class="list" id="rooms"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="about">
+    <h2>About this demo</h2>
+    <p>A <b>building safety and security</b> use case modelled on ArcGIS Indoors, for an earthquake-prone city.
+      Building managers and floor wardens (<i>tim tanggap darurat</i>) can see evacuation routes, test what happens
+      when a stairwell or corridor is lost, and rehearse a drill before the real thing.</p>
+    <ul>
+      <li>Layers follow the ArcGIS Indoors model (Facilities → Levels → Units), plus safety equipment, exits and assembly points.</li>
+      <li>Routing runs on an indoor network: corridors, three stairwells (the lift is excluded during an earthquake) and the exits.</li>
+      <li>The drill simulates 612 occupants with pre-movement delay, walking speed, stair travel and queues at stair doors and exits.
+        Occupants with limited mobility wait at the stairwell refuge area for the rescue team.</li>
+      <li>The building, people and numbers are invented. The Padang location is only for illustration. This is a demo, not an engineering evacuation model.</li>
+    </ul>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <script src="https://js.arcgis.com/4.34/"></script>
+  <script src="config.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
