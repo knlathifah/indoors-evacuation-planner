@@ -40,9 +40,9 @@ require([
   view.ui.move(["zoom", "compass"], "top-right");
   const L = {
     out: new GraphicsLayer(), foot: new GraphicsLayer(), units: new GraphicsLayer(), segs: new GraphicsLayer(),
-    labels: new GraphicsLayer(), routes: new GraphicsLayer(), safety: new GraphicsLayer(), exits: new GraphicsLayer()
+    labels: new GraphicsLayer(), names: new GraphicsLayer(), routes: new GraphicsLayer(), safety: new GraphicsLayer(), exits: new GraphicsLayer()
   };
-  map.addMany([L.out, L.foot, L.units, L.segs, L.routes, L.labels, L.safety, L.exits]);
+  map.addMany([L.out, L.foot, L.units, L.segs, L.routes, L.labels, L.names, L.safety, L.exits]);
 
   const files = ["graph.json", "units.geojson", "corridor_segments.geojson", "safety_equipment.geojson", "assembly_points.geojson", "exits.geojson"];
   Promise.all(files.map(f => fetch("data/" + f).then(r => r.json()))).then(([graph, units, segs, safety, aps, exits]) => {
@@ -56,7 +56,7 @@ require([
     setScenario("normal");
     setLevel(state.level);
     view.center = toLL(45, 20); view.zoom = 19;
-    view.when(() => view.goTo(ring([-12, -40, 130, 72]).extent).catch(() => {}));
+    view.when(() => view.goTo(ring([-8, -36, 126, 70]).extent).then(() => { L.names.minScale = view.scale * 0.72; }).catch(() => {}));
     requestAnimationFrame(loop);
   });
 
@@ -69,10 +69,10 @@ require([
       L.units.add(new Graphic({ geometry: ring(b), attributes: { ...p, kind: "unit" } }));
       if (p.USE_TYPE !== "Restroom" && p.USE_TYPE !== "Pantry") {
         const text = p.USE_TYPE === "Stairs" ? p.NAME.replace("Tangga Darurat", "Tangga") : p.USE_TYPE === "Elevator" ? "Lift ✕" : p.NAME;
-        L.labels.add(new Graphic({ geometry: P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2 + (p.OCCUPANCY ? 1.6 : 0)), attributes: { level: p.LEVEL_ID },
+        L.names.add(new Graphic({ geometry: P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2 + (p.OCCUPANCY ? 1.6 : 0)), attributes: { level: p.LEVEL_ID },
           symbol: { type: "text", text, color: [225, 230, 238, 0.95], haloColor: [15, 17, 20, 0.9], haloSize: 1, font: { size: 9, weight: "bold" } } }));
         if (p.OCCUPANCY) L.labels.add(new Graphic({ geometry: P((b[0] + b[2]) / 2, (b[1] + b[3]) / 2 - 1.8), attributes: { level: p.LEVEL_ID },
-          symbol: { type: "text", text: `${p.OCCUPANCY} people`, color: [160, 170, 185, 0.95], font: { size: 8 } } }));
+          symbol: { type: "text", text: `${p.OCCUPANCY}`, color: [170, 180, 195, 0.95], haloColor: [15, 17, 20, 0.9], haloSize: 1, font: { size: 9, weight: "bold" } } }));
       }
     });
     segs.features.forEach(f => {
@@ -213,7 +213,7 @@ require([
   // ---------- drawing ----------
   function setLevel(id) {
     state.level = id;
-    [L.foot, L.units, L.segs, L.labels, L.safety].forEach(layer => layer.graphics.forEach(g => {
+    [L.foot, L.units, L.segs, L.labels, L.names, L.safety].forEach(layer => layer.graphics.forEach(g => {
       const lv = g.attributes?.level || g.attributes?.LEVEL_ID; g.visible = !lv || lv === id;
     }));
     L.safety.visible = $("showSafety").checked;
@@ -257,7 +257,7 @@ require([
       if (na.level !== nb.level) return;
       if (na.level !== state.level && na.level !== "OUT") return;
       if (na.kind === "room") return;           // keep rooms uncluttered
-      const w = 1.5 + 6 * Math.sqrt(n / max);
+      const w = na.level === "OUT" ? 2.5 : 1.2 + 3.8 * Math.sqrt(n / max);
       L.routes.add(new Graphic({
         geometry: new Polyline({ paths: [[toLL(na.x, na.y), toLL(nb.x, nb.y)]], spatialReference: { wkid: 4326 } }),
         symbol: { type: "simple-line", color: na.level === "OUT" ? [60, 196, 138, 0.55] : [242, 140, 40, 0.85], width: w, cap: "round",
